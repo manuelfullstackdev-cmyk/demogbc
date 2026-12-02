@@ -1,0 +1,12 @@
+{
+  "name": "@local/dsh-gbc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bundle de DeepSeek Harness: juegos de Game Boy Color con GBDK-2020. Incluye el preset `gbc` y los skills ordenados por etapas.",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

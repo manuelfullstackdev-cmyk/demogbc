@@ -1,0 +1,15 @@
+{
+  "name": "PRISMPOP",
+  "rom": "prism-pop.gbc",
+  "title": "PRISMPOP",
+  "cgb": "compat",
+  "mbc": "mbc5+ram+batt",
+  "ram_banks": 1,
+  "rom_banks": "auto",
+  "autobank": true,
+  "profile": "speed",
+  "sources": ["src"],
+  "includes": ["src"],
+  "defines": {},
+  "assets": "assets.json"
+}

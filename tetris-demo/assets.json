@@ -1,0 +1,10 @@
+{
+  "png2asset": [
+    {
+      "src": "gfx/tileset.png",
+      "out": "src/gfx/tileset.c",
+      "args": ["-tiles_only", "-keep_duplicate_tiles"]
+    }
+  ],
+  "gbcompress": []
+}

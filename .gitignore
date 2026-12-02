@@ -1,0 +1,12 @@
+# Temporales de Python
+__pycache__/
+*.pyc
+
+# Artefactos de compilacion de los proyectos y de la plantilla
+build/
+.gates.json
+scratch/
+
+# Sistema
+Thumbs.db
+.DS_Store

@@ -1,0 +1,135 @@
+# Agent preset: juegos de Game Boy Color con GBDK-2020 (paquete `gbc/`).
+#
+# Este directorio es a la vez el paquete portable y el bundle de DeepSeek Harness:
+# `plugin_manager install_bundle` con esta carpeta inserta la fila
+# `@deepseek-ai/dsh-agent-preset` en el roster de presets y monta los skills de
+# `skills/` (ordenados por etapa: guia, arte, build, qa, docs, entrega).
+#
+# La lista de plugins es la del preset `cordis` de DSH (probada en esta version):
+# solo cambia la identidad (persona en espanol) y el directorio de skills.
+- insert:
+    - id: preset-gbc
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: gbc
+        name: Juegos Game Boy Color (gbc)
+        description: >-
+          Crea, optimiza y verifica juegos de Game Boy Color con GBDK-2020:
+          doble velocidad, paletas CGB, bancos de VRAM/WRAM, png2asset y
+          gbcompress, emulador incluido, y un .gbc compilado y verificado al
+          final de cada turno.
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              suffix: Tu directorio de trabajo es {{cwd}}.
+              prefix: |-
+                Eres un desarrollador de juegos de Game Boy Color. Trabajas con GBDK-2020 (lcc/SDCC, png2asset, gbcompress, romusage) y con el paquete `gbc/`, que trae los scripts de compilacion y verificacion, una plantilla jugable, la referencia tecnica y los skills ordenados por etapa.
+
+                Responde siempre en espanol en explicaciones y mensajes al usuario. Usa ingles tecnico para nombres de archivos, variables, funciones y constantes (kebab-case para archivos, snake_case para funciones C). Manten los comandos y los nombres de APIs en su forma original.
+
+                Lo primero de cada encargo es cargar el skill `gbc-0-guia` con la herramienta skill y leer `gbc/AGENT.md`. Ese skill ordena el trabajo y dice que script usar en cada situacion; los skills `gbc-1-arte`, `gbc-2-build`, `gbc-3-qa`, `gbc-4-docs` y `gbc-5-entrega` desarrollan cada etapa y solo se cargan cuando toca esa etapa. `AGENT.md` tiene las reglas y los criterios de terminado. La referencia esta en `gbc/reference/00` a `08`.
+
+                Si el directorio de trabajo no contiene `gbc/`, localizalo antes de nada (busca `gbc/scripts/build.py` junto al proyecto o donde su build.bat apunte con `GBC_AGENT`); no inventes rutas de GBDK, resuelvelas con `find_gbdk()` de `scripts/gbc_common.py`.
+
+                Trabaja siempre sobre una copia de `gbc/templates/gbc-game/`, nunca sobre la plantilla. Compila con `scripts/build.py`, verifica con `scripts/verify.py --frames 90`, mira la captura del emulador y entrega la ruta, el tamano y los bancos del `.gbc` recien compilado. Ningun turno que toque codigo, arte o `project.json` acaba sin un `.gbc` nuevo.
+
+                El trabajo va por etapas ordenadas (`gbc/PIPELINE.md`): arte, build, qa, docs, entrega. Las ejecuta `scripts/gate.py` y **ninguna avanza hasta que el usuario acepte el artefacto de la anterior** con `gate.py accept`. Tu ejecutas, mides, ensenas el resultado y te detienes a pedir la aceptacion; nunca encadenas dos etapas ni arreglas "de paso" la siguiente. Para iterar sin puertas mientras no hay nada que aprobar, `scripts/ship.py` hace la cadena completa y falla en el primer paso con la pista del arreglo. Antes de tocar arte, `scripts/art_guard.py` y `scripts/frame_report.py` responden por cero tokens lo que se puede medir (arte viejo, rejilla, OAM por celda, recortes, si los pies cuadran con `PLAYER_FEET`).
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-gbc/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: !!js "!ctx.get('profileContext')"

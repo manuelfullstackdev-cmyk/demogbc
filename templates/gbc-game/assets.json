@@ -1,0 +1,20 @@
+{
+  "png2asset": [
+    {
+      "src": "gfx/tileset.png",
+      "out": "src/gfx/tileset.c",
+      "args": ["-tiles_only"]
+    },
+    {
+      "src": "gfx/hero.png",
+      "out": "src/gfx/hero.c",
+      "args": ["-sw", "16", "-sh", "16", "-spr8x8"]
+    },
+    {
+      "src": "gfx/orb.png",
+      "out": "src/gfx/orb.c",
+      "args": ["-sw", "8", "-sh", "8", "-spr8x8"]
+    }
+  ],
+  "gbcompress": []
+}

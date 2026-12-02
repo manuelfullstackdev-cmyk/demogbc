@@ -1,0 +1,24 @@
+# build/ - artefactos de compilacion
+build/
+
+# Intermedios de SDCC (no se versionan: se regeneran en cada compilacion)
+*.o
+*.rel
+*.ihx
+*.ihx.tmp
+*.map
+*.noi
+*.sym
+*.lst
+*.asm
+*.adb
+*.rst
+
+# Python
+__pycache__/
+*.pyc
+
+# Capturas y basura del sistema
+*.png.bak
+Thumbs.db
+.DS_Store

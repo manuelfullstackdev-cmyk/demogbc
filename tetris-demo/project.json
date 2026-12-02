@@ -1,0 +1,15 @@
+{
+  "name": "TETRIS DEMO",
+  "rom": "tetris-demo.gbc",
+  "title": "TETRISDEMO",
+  "cgb": "only",
+  "mbc": "mbc5+ram+batt",
+  "ram_banks": 1,
+  "rom_banks": "auto",
+  "autobank": true,
+  "profile": "speed",
+  "sources": ["src"],
+  "includes": ["src"],
+  "defines": {},
+  "assets": "assets.json"
+}
