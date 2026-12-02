@@ -1,0 +1,57 @@
+TETRIS DEMO (GBC) — para instalar en 2DS/3DS
+=============================================
+
+Archivo:  tetris-demo.cia
+Tamaño:   3.269.568 bytes
+SHA-256:  C01B3BFDDAD12D35F5899F2D037B07A04C4E5D0ACE49CF09E7FED7449462BB86
+
+Qué es
+------
+Inyección de la ROM `tetris-demo.gbc` (32.768 B) en la Consola Virtual de Game
+Boy Color. Se instala como un título más del menú HOME, con el nombre
+"tetris (demo)". No es un emulador: es el emulador oficial de GBC de la consola
+con tu ROM dentro.
+
+Comprobado con ctrtool 1.3.0:
+  - cadena de certificados, logo, exheader, ExeFS, RomFS y hash del contenido: OK
+  - firmas RSA del ticket, del TMD y del NCCH: inválidas (normal en un inject;
+    la consola las ignora si tiene los parches de firma de Luma3DS)
+
+Requisitos
+----------
+- 2DS / 3DS con CFW (Luma3DS). Sin parches de firma no instala.
+- FBI instalado.
+- Tarjeta SD con espacio libre (unos 4 MB).
+
+Instalación
+-----------
+1. Copia `tetris-demo.cia` a la carpeta `cias` de la raíz de la SD
+   (créala si no existe).
+2. En la consola: FBI -> SD -> cias -> tetris-demo.cia
+   -> "Install and delete CIA".
+3. Vuelve al menú HOME. Si el icono no aparece, reinicia la consola.
+
+Si algo falla
+-------------
+- "Ya está instalado": el Title ID de este CIA es 00040000005A1600, el de la VC
+  base. Borra ese título desde Ajustes -> Gestión de datos y vuelve a instalar.
+- Código 0xD8E0806A: la consola no tiene activos los parches de firma; actualiza
+  Luma3DS.
+- Se instala y arranca en negro: sería problema de la ROM, pero la ROM está
+  verificada (arranca en el emulador del proyecto y su cabecera es válida).
+
+Controles
+---------
+  <- ->   mover izquierda/derecha
+  v       bajar una celda
+  ^       girar a la derecha
+  B       girar a la izquierda
+  A       caída instantánea
+  START   pausa / empezar / volver al título
+
+Notas
+-----
+- Tamaño de pantalla: "VC original" (267x240), como los juegos oficiales de GBC.
+- El récord se guarda en la SRAM de la VC.
+- La ROM original está en `tetris-demo\build\tetris-demo.gbc` por si prefieres
+  jugarla en un emulador (mGBA, SameBoy) o en un flashcart.
